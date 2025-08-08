@@ -1,0 +1,13 @@
+{
+  "title": "Title of the table",
+  "columns": [
+    "Column a",
+    "Column b",
+    "Column c"
+  ],
+  "tags": [
+    "Hell yeah",
+    "Possible",
+    "No way"
+  ]
+}

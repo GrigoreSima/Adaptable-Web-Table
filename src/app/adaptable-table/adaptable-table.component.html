@@ -1,0 +1,105 @@
+<p-card [header]="title" class="flex shadow-2xl text-center rounded-2xl">
+  <div class="max-w-screen max-h-screen flex flex-col gap-5 p-5">
+    <div class="flex">
+      <p-button (onClick)="clearData()">Clear data</p-button>
+    </div>
+    <p-table showGridlines [columns]="columns" [value]="items" [reorderableColumns]="true" [tableStyle]="{ 'min-width': '60rem'}">
+      <ng-template #header let-columns>
+        <tr>
+          <th>
+            <i class="pi pi-arrow-up-right-and-arrow-down-left-from-center"></i>
+          </th>
+          @for (col of columns; track col) {
+            @if (col !== "tag") {
+              <th [pSortableColumn]="col" pReorderableColumn>
+                {{ col }} <p-sortIcon [field]="col" />
+              </th>
+            }
+          }
+          <th class="w-1/8">
+            <div class="items-center justify-center flex">
+              @if (deletable()) {
+                <p-button icon="pi pi-times" severity="danger" (click)="deletable.set(false)"></p-button>
+              } @else {
+                <p-button icon="pi pi-trash" severity="danger" (click)="deletable.set(true)"></p-button>
+              }
+            </div>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns" let-index="rowIndex">
+        <tr [pReorderableRow]="index">
+          <td>
+            <i class="pi pi-bars" pReorderableRowHandle></i>
+          </td>
+          @for (col of columns; track col) {
+            @if (col !== "tag") {
+              <td [pEditableColumn]="row[col]" [pEditableColumnField]="col" class="p-0" [class]="bgColors[row['tag']]">
+                <p-cellEditor>
+                  <ng-template #input>
+                    <input
+                      pInputText
+                      type="text"
+                      [(ngModel)]="row[col]"
+                      class="w-full h-full p-3.5"
+                      (change)="updateItem(rowIndex)"
+                      required/>
+                  </ng-template>
+                  <ng-template #output>
+                    <p class="p-3.5"> {{ row[col] }} </p>
+                  </ng-template>
+                </p-cellEditor>
+              </td>
+            }
+          }
+          <td class="w-1/8">
+            <div class="items-center justify-center flex">
+              @if (deletable()) {
+                <p-button icon="pi pi-trash" severity="danger" (click)="deleteItem(rowIndex)"></p-button>
+              } @else {
+                <p-tag (click)="changeTag(rowIndex)" [severity]="severity[row['tag']]">{{ tags[row["tag"]] }}</p-tag>
+              }
+            </div>
+          </td>
+        </tr>
+
+        @if (rowIndex === items.length - 1) {
+          <tr>
+            <td>
+            </td>
+            @for (col of columns; track col) {
+              @if (col !== "tag") {
+                <td class="p-0">
+                  <input type="text" pInputText [(ngModel)]="item[col]"
+                         class="w-full h-full p-3.5"/>
+                </td>
+              }
+            }
+            <td class="w-1/8">
+              <div class="items-center justify-center flex">
+                <p-button icon="pi pi-plus" (click)="saveItem()"></p-button>
+              </div>
+            </td>
+          </tr>
+        }
+      </ng-template>
+      <ng-template #emptymessage let-columns>
+        <tr>
+          <td>
+          </td>
+          @for (col of columns; track col) {
+            @if (col !== "tag") {
+              <td class="p-0">
+                <input type="text" pInputText [(ngModel)]="item[col]"
+                       class="w-full h-full p-3.5"/>
+              </td>
+            }
+          }
+          <td class="items-center justify-center flex p-0">
+            <p-button icon="pi pi-plus" class="p-2.5" (onClick)="saveItem()"></p-button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</p-card>
